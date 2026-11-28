@@ -1,0 +1,118 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum RequestStatus {
+  PENDING
+  COUNTER_PROPOSED
+  CONFIRMED
+  REFUSED
+  CANCELLED
+  COMPLETED
+}
+
+model User {
+  id           String   @id @default(uuid())
+  name         String
+  phone        String   @unique
+  passwordHash String
+  isContractor Boolean  @default(true)
+  isProvider   Boolean  @default(false)
+  createdAt    DateTime @default(now())
+
+  providerProfile      ProviderProfile?
+  requestsAsContractor ServiceRequest[] @relation("Contractor")
+  requestsAsProvider   ServiceRequest[] @relation("Provider")
+  reviewsGiven         Review[] @relation("ReviewAuthor")
+  reviewsReceived      Review[] @relation("ReviewTarget")
+  notifications        Notification[]
+}
+
+model ProviderProfile {
+  userId        String  @id
+  user          User    @relation(fields: [userId], references: [id])
+  bio           String?
+  availability  String?
+  contactPhone  String?
+  instagramUrl  String?
+  facebookUrl   String?
+  categories    Category[]
+  neighborhoods Neighborhood[]
+  photos        WorkPhoto[]
+}
+
+model Category {
+  id        Int    @id @default(autoincrement())
+  name      String @unique
+  providers ProviderProfile[]
+  requests  ServiceRequest[]
+}
+
+model Neighborhood {
+  id        Int    @id @default(autoincrement())
+  name      String @unique
+  providers ProviderProfile[]
+  requests  ServiceRequest[]
+}
+
+model WorkPhoto {
+  id         String @id @default(uuid())
+  providerId String
+  provider   ProviderProfile @relation(fields: [providerId], references: [userId])
+  url        String
+}
+
+model ServiceRequest {
+  id                    String        @id @default(uuid())
+  contractorId          String
+  providerId            String
+  categoryId            Int
+  neighborhoodId        Int
+  contractor            User          @relation("Contractor", fields: [contractorId], references: [id])
+  provider              User          @relation("Provider", fields: [providerId], references: [id])
+  category              Category      @relation(fields: [categoryId], references: [id])
+  neighborhood          Neighborhood  @relation(fields: [neighborhoodId], references: [id])
+  description           String
+  address               String?
+  scheduledAt           DateTime
+  suggestedPrice        Decimal?      @db.Decimal(10, 2)
+  agreedPrice           Decimal?      @db.Decimal(10, 2)
+  status                RequestStatus @default(PENDING)
+  confirmedByContractor Boolean       @default(true)
+  confirmedByProvider   Boolean       @default(false)
+  createdAt             DateTime      @default(now())
+  review                Review?
+}
+
+model Review {
+  id         String   @id @default(uuid())
+  requestId  String   @unique
+  request    ServiceRequest @relation(fields: [requestId], references: [id])
+  authorId   String
+  providerId String
+  author     User     @relation("ReviewAuthor", fields: [authorId], references: [id])
+  provider   User     @relation("ReviewTarget", fields: [providerId], references: [id])
+  rating     Int
+  comment    String?
+  createdAt  DateTime @default(now())
+}
+
+model SafetyTip {
+  id    Int    @id @default(autoincrement())
+  title String
+  body  String
+}
+
+model Notification {
+  id        String   @id @default(uuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  message   String
+  read      Boolean  @default(false)
+  createdAt DateTime @default(now())
+}
