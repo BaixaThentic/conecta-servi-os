@@ -5,6 +5,7 @@ import { z } from "zod";
 import { prisma } from "../../db";
 import { config } from "../../config";
 import { HttpError } from "../../middleware/error";
+import { auth } from "../../middleware/auth";
 
 export const authRoutes = Router();
 
@@ -18,6 +19,10 @@ const registerSchema = z.object({
 
 const sign = (id: string) => jwt.sign({ sub: id }, config.jwtSecret, { expiresIn: "7d" });
 
+const publicUser = (u: { id: string; name: string; isContractor: boolean; isProvider: boolean }) => ({
+  id: u.id, name: u.name, isContractor: u.isContractor, isProvider: u.isProvider,
+});
+
 // RF01 - cadastro simples (BL01)
 authRoutes.post("/register", async (req, res) => {
   const d = registerSchema.parse(req.body);
@@ -29,12 +34,19 @@ authRoutes.post("/register", async (req, res) => {
       providerProfile: d.isProvider ? { create: {} } : undefined,
     },
   });
-  res.status(201).json({ token: sign(user.id), user: { id: user.id, name: user.name } });
+  res.status(201).json({ token: sign(user.id), user: publicUser(user) });   
 });
 
 authRoutes.post("/login", async (req, res) => {
   const { phone, password } = z.object({ phone: z.string(), password: z.string() }).parse(req.body);
   const user = await prisma.user.findUnique({ where: { phone } });
   if (!user || !(await bcrypt.compare(password, user.passwordHash))) throw new HttpError(401, "Telefone ou senha incorretos");
-  res.json({ token: sign(user.id), user: { id: user.id, name: user.name } });
+  res.json({ token: sign(user.id), user: publicUser(user) });              
+});
+
+// usado pelo app para restaurar a sessão
+authRoutes.get("/me", auth, async (req, res) => {
+  const user = await prisma.user.findUnique({ where: { id: req.userId! } });
+  if (!user) throw new HttpError(401, "Token inválido");
+  res.json(publicUser(user));
 });

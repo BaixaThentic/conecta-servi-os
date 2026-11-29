@@ -9,4 +9,5 @@ export type RootStackParamList = {
   RequestDetail: { requestId: string };
   MyProfile: undefined;
   SafetyTips: undefined;
+  Login: undefined;
 };

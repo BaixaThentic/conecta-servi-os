@@ -33,6 +33,8 @@ const profileSchema = z.object({
 });
 providerRoutes.put("/me", auth, async (req, res) => {
   const { categoryIds, neighborhoodIds, ...rest } = profileSchema.parse(req.body);
+  const exists = await prisma.providerProfile.findUnique({ where: { userId: req.userId! } });
+  if (!exists) throw new HttpError(403, "Usuário não é prestador");
   const profile = await prisma.providerProfile.update({
     where: { userId: req.userId! },
     data: {
@@ -40,7 +42,7 @@ providerRoutes.put("/me", auth, async (req, res) => {
       categories: categoryIds ? { set: categoryIds.map(id => ({ id })) } : undefined,
       neighborhoods: neighborhoodIds ? { set: neighborhoodIds.map(id => ({ id })) } : undefined,
     },
-  }).catch(() => { throw new HttpError(403, "Usuário não é prestador"); });
+  });
   res.json(profile);
 });
 
@@ -48,6 +50,16 @@ providerRoutes.put("/me", auth, async (req, res) => {
 providerRoutes.post("/me/photos", auth, async (req, res) => {
   const { url } = z.object({ url: z.string().url() }).parse(req.body);
   res.status(201).json(await prisma.workPhoto.create({ data: { providerId: req.userId!, url } }));
+});
+
+// perfil do próprio prestador (precisa vir antes de "/:id")
+providerRoutes.get("/me", auth, async (req, res) => {
+  const p = await prisma.providerProfile.findUnique({
+    where: { userId: req.userId! },
+    include: { categories: true, neighborhoods: true, photos: true },
+  });
+  if (!p) throw new HttpError(403, "Usuário não é prestador");
+  res.json(p);
 });
 
 // perfil completo (contato só para usuários logados)

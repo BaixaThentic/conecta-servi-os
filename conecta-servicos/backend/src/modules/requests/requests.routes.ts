@@ -23,6 +23,10 @@ requestRoutes.post("/", async (req, res) => {
     description: z.string().min(5), address: z.string().optional(),
     scheduledAt: z.coerce.date(), suggestedPrice: z.number().positive().optional(),
   }).parse(req.body);
+  if (d.providerId === req.userId) throw new HttpError(400, "Você não pode contratar a si mesmo");
+  if (d.scheduledAt <= new Date()) throw new HttpError(400, "Escolha uma data futura");
+  const provider = await prisma.user.findUnique({ where: { id: d.providerId } });
+  if (!provider?.isProvider) throw new HttpError(404, "Prestador não encontrado");
   const r = await prisma.serviceRequest.create({ data: { ...d, contractorId: req.userId! } });
   await notify(d.providerId, "Você recebeu um novo pedido de serviço.");
   res.status(201).json(r);

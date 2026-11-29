@@ -1,6 +1,7 @@
 import { Router } from "express";
 import { prisma } from "../../db";
 import { auth } from "../../middleware/auth";
+import { HttpError } from "../../middleware/error";
 
 export const catalogRoutes = Router();
 
@@ -12,8 +13,10 @@ catalogRoutes.get("/safety-tips", async (_q, res) => res.json(await prisma.safet
 
 // BL10 - faixa de preço média por categoria (serviços concluídos)
 catalogRoutes.get("/categories/:id/price-range", async (req, res) => {
+  const categoryId = Number(req.params.id);
+  if (!Number.isInteger(categoryId)) throw new HttpError(400, "Categoria inválida");
   const agg = await prisma.serviceRequest.aggregate({
-    where: { categoryId: Number(req.params.id), status: "COMPLETED", agreedPrice: { not: null } },
+    where: { categoryId, status: "COMPLETED", agreedPrice: { not: null } },
     _avg: { agreedPrice: true }, _min: { agreedPrice: true }, _max: { agreedPrice: true }, _count: true,
   });
   res.json({ avg: agg._avg.agreedPrice, min: agg._min.agreedPrice, max: agg._max.agreedPrice, samples: agg._count });

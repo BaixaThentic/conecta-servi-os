@@ -64,7 +64,10 @@ stateDiagram-v2
   PENDING --> CONFIRMED: ambos confirmam
   COUNTER_PROPOSED --> CONFIRMED: ambos confirmam
   PENDING --> REFUSED: prestador recusa
-  CONFIRMED --> COMPLETED
-  CONFIRMED --> CANCELLED
+  COUNTER_PROPOSED --> REFUSED: prestador recusa
+  PENDING --> CANCELLED: cancelar
+  COUNTER_PROPOSED --> CANCELLED: cancelar
+  CONFIRMED --> CANCELLED: cancelar
+  CONFIRMED --> COMPLETED: concluir
   COMPLETED --> [*]
 ```

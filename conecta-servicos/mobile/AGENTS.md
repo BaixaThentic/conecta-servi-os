@@ -25,9 +25,8 @@ Run lint and typecheck before declaring any task done.
 
 ## Navigation & Routing
 
-- Use **Expo Router** for all navigation. Routes live in `src/app/` — every file there is a screen, `_layout.tsx` files define navigators. Keep non-route code (components, hooks, utils) outside `src/app/`.
-- Import `Link`, `router`, and `useLocalSearchParams` from `expo-router`.
-- Docs: https://docs.expo.dev/router/introduction.md
+- Este projeto usa **React Navigation** (native stack), com rotas declaradas em `App.tsx` e tipos em `src/screens/types.ts`.
+- NÃO usar Expo Router nem criar `src/app/`. Telas em `src/screens/`, componentes em `src/components/`.
 
 ## Building with EAS
 

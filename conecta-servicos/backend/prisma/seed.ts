@@ -2,7 +2,7 @@ import { PrismaClient } from "@prisma/client";
 const prisma = new PrismaClient();
 
 async function main() {
-  const categories = ["Diarista", "Pedreiro", "Pintor", "Eletricista", "Cuidador", "Montador de móveis", "Manutenção/reparos"];
+  const categories = ["Diarista", "Pedreiro", "Pintor", "Eletricista", "Cuidador", "Montador de móveis", "Manutenção/reparos", "Encanador"];
   // TODO(equipe): validar a lista de bairros de Patos-PB
   const neighborhoods = ["Centro", "São Sebastião", "Belo Horizonte", "Jatobá", "Liberdade", "Noé Trajano", "Santo Antônio"];
   for (const name of categories) await prisma.category.upsert({ where: { name }, update: {}, create: { name } });
