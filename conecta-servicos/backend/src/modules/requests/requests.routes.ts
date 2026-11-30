@@ -35,12 +35,41 @@ requestRoutes.post("/", async (req, res) => {
 requestRoutes.get("/mine", async (req, res) =>
   res.json(await prisma.serviceRequest.findMany({
     where: { OR: [{ contractorId: req.userId }, { providerId: req.userId }] },
-    include: { category: true, neighborhood: true }, orderBy: { createdAt: "desc" },
+    include: {
+      category: true, neighborhood: true,
+      contractor: { select: { name: true } }, provider: { select: { name: true } },
+    },
+    orderBy: { createdAt: "desc" },
   })));
+
+// detalhe do pedido; o contato da outra parte só aparece depois que o combinado é confirmado (RNF02)
+requestRoutes.get("/:id", async (req, res) => {
+  const r = await prisma.serviceRequest.findUnique({
+    where: { id: String(req.params.id) },
+    include: {
+      category: true, neighborhood: true, review: true,
+      contractor: { select: { name: true, phone: true } },
+      provider: { select: { name: true, phone: true, providerProfile: { select: { contactPhone: true } } } },
+    },
+  });
+  if (!r || (r.contractorId !== req.userId && r.providerId !== req.userId)) throw new HttpError(404, "Pedido não encontrado");
+  const souPrestador = r.providerId === req.userId;
+  const liberado = r.status === "CONFIRMED" || r.status === "COMPLETED";
+  const { contractor, provider, ...pedido } = r;
+  const telefone = souPrestador ? contractor.phone : provider.providerProfile?.contactPhone || provider.phone;
+  res.json({
+    ...pedido,
+    contractorName: contractor.name, providerName: provider.name,
+    otherName: souPrestador ? contractor.name : provider.name,
+    otherPhone: liberado ? telefone : null,
+  });
+});
 
 // propor alteração de valor/data (BL05): zera a confirmação da outra parte
 requestRoutes.post("/:id/counter", async (req, res) => {
   const d = z.object({ agreedPrice: z.number().positive().optional(), scheduledAt: z.coerce.date().optional() }).parse(req.body);
+  if (d.agreedPrice === undefined && !d.scheduledAt) throw new HttpError(400, "Informe um novo valor ou uma nova data");
+  if (d.scheduledAt && d.scheduledAt <= new Date()) throw new HttpError(400, "Escolha uma data futura");
   const r = await getMine(String(req.params.id), req.userId!);
   if (!["PENDING", "COUNTER_PROPOSED"].includes(r.status)) throw new HttpError(409, "Pedido não pode mais ser alterado");
   const isProvider = r.providerId === req.userId;

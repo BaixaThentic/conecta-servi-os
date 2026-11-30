@@ -2,7 +2,8 @@ import { useState } from "react";
 import { ActivityIndicator, KeyboardAvoidingView, Platform, ScrollView, Text, TextInput, View } from "react-native";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import Botao from "../components/Botao";
-import { api, saveToken } from "../api/client";
+import { api, saveToken, type Me } from "../api/client";
+import { abaInicial } from "../navigation/ref";
 import { theme } from "../theme";
 import type { RootStackParamList } from "./types";
 
@@ -32,12 +33,12 @@ export default function Login({ navigation }: Props) {
     setErro("");
     setCarregando(true);
     try {
-      const res = await api<{ token: string; user: { isProvider: boolean } }>("/auth/login", {
+      const res = await api<{ token: string; user: Me }>("/auth/login", {
         method: "POST",
         body: { phone: fone, password: senha },
       });
       await saveToken(res.token);
-      navigation.reset({ index: 0, routes: [{ name: res.user.isProvider ? "MyProfile" : "Home" }] });
+      navigation.reset({ index: 0, routes: [{ name: "Main", params: { tab: abaInicial(res.user) } }] });
     } catch (e) {
       const msg = e instanceof Error ? e.message : "";
       setErro(

@@ -3,6 +3,7 @@ import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollVie
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import Botao from "../components/Botao";
 import { api, saveToken } from "../api/client";
+import { abaInicial } from "../navigation/ref";
 import { theme } from "../theme";
 import type { RootStackParamList } from "./types";
 
@@ -50,7 +51,8 @@ export default function Register({ navigation, route }: Props) {
         body: { name: nome.trim(), phone: fone, password: senha, isContractor, isProvider },
       });
       await saveToken(res.token);
-      navigation.reset({ index: 0, routes: [{ name: isProvider ? "MyProfile" : "Home" }] });
+      const main = { name: "Main" as const, params: { tab: abaInicial({ isContractor }) } };
+      navigation.reset(isProvider ? { index: 1, routes: [main, { name: "MyProfile" }] } : { index: 0, routes: [main] });
     } catch (e) {
       const msg = e instanceof Error ? e.message : "";
       setErro(

@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { ActivityIndicator, ScrollView, Text, TextInput, View } from "react-native";
 import Botao from "../components/Botao";
 import Chip from "../components/Chip";
+import FotosTrabalho from "../components/FotosTrabalho";
 import { api } from "../api/client";
 import { theme } from "../theme";
 
@@ -149,6 +150,9 @@ export default function MyProfile() {
       <Text style={rotulo}>Redes sociais (opcional)</Text>
       <TextInput style={campo} value={instagram} onChangeText={setInstagram} placeholder="Link do Instagram" autoCapitalize="none" keyboardType="url" />
       <TextInput style={[campo, { marginTop: 10 }]} value={facebook} onChangeText={setFacebook} placeholder="Link do Facebook" autoCapitalize="none" keyboardType="url" />
+
+      <Text style={rotulo}>Fotos dos trabalhos</Text>
+      <FotosTrabalho />
 
       {msg ? (
         <Text style={{ fontSize: 16, marginTop: 16, color: msg.erro ? "#B00020" : theme.colors.primary, fontWeight: "600" }}>{msg.texto}</Text>

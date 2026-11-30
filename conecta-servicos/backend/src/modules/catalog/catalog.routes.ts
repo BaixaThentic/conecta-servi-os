@@ -25,3 +25,7 @@ catalogRoutes.get("/categories/:id/price-range", async (req, res) => {
 // BL08 - notificações do usuário
 catalogRoutes.get("/notifications", auth, async (req, res) =>
   res.json(await prisma.notification.findMany({ where: { userId: req.userId }, orderBy: { createdAt: "desc" } })));
+catalogRoutes.post("/notifications/read-all", auth, async (req, res) => {
+  await prisma.notification.updateMany({ where: { userId: req.userId, read: false }, data: { read: true } });
+  res.status(204).end();
+});
