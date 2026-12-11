@@ -15,5 +15,6 @@ export type RootStackParamList = {
   RequestForm: { providerId: string };
   RequestDetail: { requestId: string };
   MyProfile: undefined;
+  EditProfile: undefined;
   SafetyTips: undefined;
 };

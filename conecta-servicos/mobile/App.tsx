@@ -14,6 +14,7 @@ import ProviderProfile from "./src/screens/ProviderProfile";
 import RequestForm from "./src/screens/RequestForm";
 import RequestDetail from "./src/screens/RequestDetail";
 import MyProfile from "./src/screens/MyProfile";
+import EditProfile from "./src/screens/EditProfile";
 import SafetyTips from "./src/screens/SafetyTips";
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
@@ -55,6 +56,7 @@ export default function App() {
         <Stack.Screen name="RequestForm" component={RequestForm} options={{ title: "Solicitar serviço" }} />
         <Stack.Screen name="RequestDetail" component={RequestDetail} options={{ title: "Combinado" }} />
         <Stack.Screen name="MyProfile" component={MyProfile} options={{ title: "Meu perfil profissional" }} />
+        <Stack.Screen name="EditProfile" component={EditProfile} options={{ title: "Editar perfil" }} />
         <Stack.Screen name="SafetyTips" component={SafetyTips} options={{ title: "Segurança" }} />
       </Stack.Navigator>
     </NavigationContainer>

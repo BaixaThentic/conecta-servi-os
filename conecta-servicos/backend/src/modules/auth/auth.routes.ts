@@ -19,8 +19,8 @@ const registerSchema = z.object({
 
 const sign = (id: string) => jwt.sign({ sub: id }, config.jwtSecret, { expiresIn: "7d" });
 
-const publicUser = (u: { id: string; name: string; isContractor: boolean; isProvider: boolean }) => ({
-  id: u.id, name: u.name, isContractor: u.isContractor, isProvider: u.isProvider,
+export const publicUser = (u: { id: string; name: string; phone: string; avatarUrl?: string | null; isContractor: boolean; isProvider: boolean }) => ({
+  id: u.id, name: u.name, phone: u.phone, avatarUrl: u.avatarUrl ?? null, isContractor: u.isContractor, isProvider: u.isProvider,
 });
 
 // RF01 - cadastro simples (BL01)

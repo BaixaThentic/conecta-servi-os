@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { FlatList, Pressable, Text, View } from "react-native";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
+import Avatar from "../components/Avatar";
 import Carregando from "../components/Carregando";
 import Estrelas from "../components/Estrelas";
 import FaixaPreco from "../components/FaixaPreco";
@@ -11,7 +12,7 @@ import type { RootStackParamList } from "./types";
 
 type Props = NativeStackScreenProps<RootStackParamList, "Results">;
 type Item = { id: number; name: string };
-type Prestador = { id: string; name: string; categories: Item[]; neighborhoods: Item[]; rating: number | null; reviewCount: number };
+type Prestador = { id: string; name: string; avatarUrl: string | null; categories: Item[]; neighborhoods: Item[]; rating: number | null; reviewCount: number };
 
 // RF03 - lista de profissionais encontrados
 export default function Results({ navigation, route }: Props) {
@@ -64,6 +65,7 @@ export default function Results({ navigation, route }: Props) {
           accessibilityLabel={`Ver perfil de ${p.name}`}
           style={cartao}
         >
+          <View style={{ marginBottom: 8 }}><Avatar uri={p.avatarUrl} nome={p.name} tamanho={56} /></View>
           <Text style={{ fontSize: 20, fontWeight: "700", color: theme.colors.text }}>{p.name}</Text>
           <Text style={{ fontSize: 16, color: theme.colors.muted, marginTop: 2 }}>{p.categories.map((c) => c.name).join(", ")}</Text>
           <Text style={{ fontSize: 16, color: theme.colors.muted }}>{p.neighborhoods.map((b) => b.name).join(", ")} · Patos–PB</Text>

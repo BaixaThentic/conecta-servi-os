@@ -182,7 +182,13 @@ export default function RequestDetail({ route }: Props) {
           ) : null}
 
           {pedido.status === "CONFIRMED" ? (
-            <Botao titulo="Marcar como concluído" onPress={() => executar(`/requests/${requestId}/complete`)} />
+            new Date(pedido.scheduledAt) <= new Date() ? (
+              <Botao titulo="Marcar como concluído" onPress={() => executar(`/requests/${requestId}/complete`)} />
+            ) : (
+              <Text style={{ fontSize: 16, color: theme.colors.muted }}>
+                Você poderá marcar como concluído depois de {formatarDataHora(pedido.scheduledAt)}.
+              </Text>
+            )
           ) : null}
 
           {aberto || pedido.status === "CONFIRMED" ? (

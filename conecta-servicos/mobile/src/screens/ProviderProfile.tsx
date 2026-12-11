@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Alert, Image, Linking, Pressable, ScrollView, Text, View } from "react-native";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
+import Avatar from "../components/Avatar";
 import Botao from "../components/Botao";
 import Carregando from "../components/Carregando";
 import Estrelas from "../components/Estrelas";
@@ -22,7 +23,7 @@ type Perfil = {
   neighborhoods: Item[];
   photos: { id: string; url: string }[];
   rating: number | null;
-  user: { name: string; reviewsReceived: { rating: number; comment?: string | null; createdAt: string }[] };
+  user: { name: string; avatarUrl: string | null; reviewsReceived: { rating: number; comment?: string | null; createdAt: string }[] };
 };
 
 const abrir = (url: string) => Linking.openURL(url).catch(() => Alert.alert("Não foi possível abrir o link."));
@@ -57,6 +58,7 @@ export default function ProviderProfile({ navigation, route }: Props) {
 
   return (
     <ScrollView style={{ backgroundColor: theme.colors.bg }} contentContainerStyle={{ padding: 24, paddingBottom: 48 }}>
+      <View style={{ marginBottom: 12 }}><Avatar uri={perfil.user.avatarUrl} nome={perfil.user.name} tamanho={88} /></View>
       <Text style={{ fontSize: theme.font.title, fontWeight: "700", color: theme.colors.text }}>{perfil.user.name}</Text>
       <View style={{ flexDirection: "row", alignItems: "center", gap: 8, marginTop: 6 }}>
         {perfil.rating !== null ? (

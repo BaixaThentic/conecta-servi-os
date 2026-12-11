@@ -115,5 +115,8 @@ requestRoutes.post("/:id/refuse", async (req, res) => {
 });
 requestRoutes.post("/:id/cancel", async (req, res) =>
   res.json(await transition(String(req.params.id), req.userId!, "CANCELLED", ["PENDING", "COUNTER_PROPOSED", "CONFIRMED"], "O pedido foi cancelado.")));
-requestRoutes.post("/:id/complete", async (req, res) =>
-  res.json(await transition(String(req.params.id), req.userId!, "COMPLETED", ["CONFIRMED"], "O serviço foi marcado como concluído.")));
+requestRoutes.post("/:id/complete", async (req, res) => {
+  const r = await getMine(String(req.params.id), req.userId!);
+  if (r.scheduledAt > new Date()) throw new HttpError(409, "Só é possível concluir depois do horário combinado");
+  res.json(await transition(r.id, req.userId!, "COMPLETED", ["CONFIRMED"], "O serviço foi marcado como concluído."));
+});

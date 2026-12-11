@@ -1,14 +1,13 @@
 import { describe, it, expect, vi } from "vitest";
 import request from "supertest";
 import jwt from "jsonwebtoken";
-import { existsSync, rmSync } from "node:fs";
-import path from "node:path";
 
 // Prisma simulado: estes testes não precisam de banco
 vi.mock("../src/db", () => ({
   prisma: {
     providerProfile: { findUnique: vi.fn() },
     workPhoto: { create: vi.fn(async ({ data }: { data: object }) => ({ id: "foto1", ...data })) },
+    imagem: { create: vi.fn(async () => ({ id: "img-1" })) },
     serviceRequest: { findFirst: vi.fn() },
   },
 }));
@@ -22,20 +21,19 @@ const PNG_1PX = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9
 
 describe("upload de fotos (RF02)", () => {
   it("recusa arquivo que não é imagem", async () => {
+    vi.mocked(prisma.providerProfile.findUnique).mockResolvedValueOnce({ userId: "p1" } as never);
     const res = await request(app).post("/providers/me/photos").set("Authorization", `Bearer ${token("p1")}`)
       .send({ imageBase64: "aGVsbG8=", mimeType: "text/html" });
     expect(res.status).toBe(400);
   });
 
-  it("salva a imagem e devolve a URL em /uploads", async () => {
+  it("guarda a imagem no banco e devolve a URL em /uploads", async () => {
     vi.mocked(prisma.providerProfile.findUnique).mockResolvedValueOnce({ userId: "p1" } as never);
     const res = await request(app).post("/providers/me/photos").set("Authorization", `Bearer ${token("p1")}`)
       .send({ imageBase64: PNG_1PX, mimeType: "image/png" });
     expect(res.status).toBe(201);
-    expect(res.body.url).toMatch(/^\/uploads\/.+\.png$/);
-    const arquivo = path.join(config.uploadsDir, path.basename(res.body.url));
-    expect(existsSync(arquivo)).toBe(true);
-    rmSync(arquivo);
+    expect(res.body.url).toBe("/uploads/img-1.png");
+    expect(prisma.imagem.create).toHaveBeenCalled();
   });
 });
 

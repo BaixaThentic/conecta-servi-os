@@ -3,8 +3,13 @@ const prisma = new PrismaClient();
 
 async function main() {
   const categories = ["Diarista", "Pedreiro", "Pintor", "Eletricista", "Cuidador", "Montador de móveis", "Manutenção/reparos", "Encanador"];
-  // TODO(equipe): validar a lista de bairros de Patos-PB
-  const neighborhoods = ["Centro", "São Sebastião", "Belo Horizonte", "Jatobá", "Liberdade", "Noé Trajano", "Santo Antônio"];
+    // Bairros de Patos-PB levantados em fontes públicas (sites de CEP, lei e edital da prefeitura); revisar com a equipe
+  const neighborhoods = [
+    "Alto da Tubiba", "Ana Leite", "Bela Vista", "Belo Horizonte", "Bivar Olinto", "Brasília", "Centro",
+    "Estados", "Jardim Assunção", "Jardim Europa", "Jardim Magnólia", "Jatobá", "Liberdade", "Maternidade",
+    "Monte Castelo", "Morada do Sol", "Morro", "Noé Trajano", "Nova Conquista", "Novo Horizonte", "Salgadinho",
+    "Santa Cecília", "Santo Antônio", "São Sebastião", "Sete Casas", "Vila Cavalcante", "Vila Mariana", "Vitória",
+  ];
   for (const name of categories) await prisma.category.upsert({ where: { name }, update: {}, create: { name } });
   for (const name of neighborhoods) await prisma.neighborhood.upsert({ where: { name }, update: {}, create: { name } });
   if ((await prisma.safetyTip.count()) === 0) {

@@ -1,12 +1,9 @@
 import { Router } from "express";
-import { randomUUID } from "node:crypto";
-import { mkdir, unlink, writeFile } from "node:fs/promises";
-import path from "node:path";
 import { z } from "zod";
 import { prisma } from "../../db";
 import { auth } from "../../middleware/auth";
 import { HttpError } from "../../middleware/error";
-import { config } from "../../config";
+import { removerImagem, salvarImagem } from "../../utils/images";
 
 export const providerRoutes = Router();
 
@@ -21,11 +18,11 @@ providerRoutes.get("/", async (req, res) => {
       categories: { some: q.categoryId ? { id: q.categoryId } : {} },
       neighborhoods: { some: q.neighborhoodId ? { id: q.neighborhoodId } : {} },
     },
-    include: { user: { select: { id: true, name: true, reviewsReceived: { select: { rating: true } } } }, categories: true, neighborhoods: true },
+    include: { user: { select: { id: true, name: true, avatarUrl: true, reviewsReceived: { select: { rating: true } } } }, categories: true, neighborhoods: true },
   });
   // RNF02: a busca não expõe telefone/contato
   res.json(list.map(p => ({
-    id: p.userId, name: p.user.name, categories: p.categories, neighborhoods: p.neighborhoods,
+    id: p.userId, name: p.user.name, avatarUrl: p.user.avatarUrl, categories: p.categories, neighborhoods: p.neighborhoods,
     rating: avg(p.user.reviewsReceived), reviewCount: p.user.reviewsReceived.length,
   })));
 });
@@ -51,27 +48,19 @@ providerRoutes.put("/me", auth, async (req, res) => {
   res.json(profile);
 });
 
-// fotos de trabalhos anteriores: o app envia a imagem em base64; o arquivo fica em backend/uploads
-const EXT: Record<string, string> = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" };
-const MAX_FOTO = 5 * 1024 * 1024;
+// fotos de trabalhos anteriores: o app envia a imagem em base64 e ela é guardada no banco
 providerRoutes.post("/me/photos", auth, async (req, res) => {
   const d = z.object({ imageBase64: z.string().min(1), mimeType: z.string() }).parse(req.body);
-  const ext = EXT[d.mimeType];
-  if (!ext) throw new HttpError(400, "Envie uma imagem JPG, PNG ou WebP");
-  const buf = Buffer.from(d.imageBase64, "base64");
-  if (buf.length === 0 || buf.length > MAX_FOTO) throw new HttpError(400, "Imagem inválida ou maior que 5 MB");
   if (!(await prisma.providerProfile.findUnique({ where: { userId: req.userId! } }))) throw new HttpError(403, "Usuário não é prestador");
-  await mkdir(config.uploadsDir, { recursive: true });
-  const nome = `${randomUUID()}.${ext}`;
-  await writeFile(path.join(config.uploadsDir, nome), buf);
-  res.status(201).json(await prisma.workPhoto.create({ data: { providerId: req.userId!, url: `/uploads/${nome}` } }));
+  const url = await salvarImagem(d.imageBase64, d.mimeType);
+  res.status(201).json(await prisma.workPhoto.create({ data: { providerId: req.userId!, url } }));
 });
 
 providerRoutes.delete("/me/photos/:id", auth, async (req, res) => {
   const foto = await prisma.workPhoto.findUnique({ where: { id: String(req.params.id) } });
   if (!foto || foto.providerId !== req.userId) throw new HttpError(404, "Foto não encontrada");
   await prisma.workPhoto.delete({ where: { id: foto.id } });
-  if (foto.url.startsWith("/uploads/")) await unlink(path.join(config.uploadsDir, path.basename(foto.url))).catch(() => {});
+  await removerImagem(foto.url);
   res.status(204).end();
 });
 
@@ -92,7 +81,7 @@ providerRoutes.get("/:id", auth, async (req, res) => {
   const p = await prisma.providerProfile.findUnique({
     where: { userId: id },
     include: {
-      user: { select: { name: true, reviewsReceived: { select: { rating: true, comment: true, createdAt: true }, orderBy: { createdAt: "desc" } } } },
+      user: { select: { name: true, avatarUrl: true, reviewsReceived: { select: { rating: true, comment: true, createdAt: true }, orderBy: { createdAt: "desc" } } } },
       categories: true, neighborhoods: true, photos: true,
     },
   });

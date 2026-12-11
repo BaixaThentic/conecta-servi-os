@@ -1,10 +1,12 @@
 import { useCallback, useEffect, useState } from "react";
 import { Text, View } from "react-native";
+import { Ionicons } from "@expo/vector-icons";
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
+import Avatar from "../components/Avatar";
 import Botao from "../components/Botao";
 import Carregando from "../components/Carregando";
-import { api, getMe, type Me } from "../api/client";
+import { aoMudarMe, api, getMe, type Me } from "../api/client";
 import { abaInicial } from "../navigation/ref";
 import { theme } from "../theme";
 import Account from "./Account";
@@ -14,9 +16,16 @@ import Notifications from "./Notifications";
 import type { RootStackParamList, TabParamList } from "./types";
 
 const Tab = createBottomTabNavigator<TabParamList>();
-const icone = (emoji: string) => () => <Text style={{ fontSize: 22 }}>{emoji}</Text>;
 
-// abas: Início (só quem contrata), Pedidos, Avisos e Perfil
+// true mostra o nome embaixo de cada ícone; false deixa só os ícones (estilo Instagram)
+const MOSTRAR_ROTULOS = false;
+
+type Icone = keyof typeof Ionicons.glyphMap;
+// ícone de contorno quando está inativo e preenchido quando está ativo
+const icone = (ativo: Icone, inativo: Icone) =>
+  ({ focused, color }: { focused: boolean; color: string }) => <Ionicons name={focused ? ativo : inativo} size={26} color={color} />;
+
+// abas: Início (só quem contrata), Pedidos, Avisos e Perfil (com a foto do usuário)
 export default function Main({ route }: NativeStackScreenProps<RootStackParamList, "Main">) {
   const [me, setMe] = useState<Me | null>(null);
   const [erro, setErro] = useState("");
@@ -42,6 +51,8 @@ export default function Main({ route }: NativeStackScreenProps<RootStackParamLis
   }, [contarNaoLidos]);
 
   useEffect(() => { carregar(); }, [carregar]);
+  // atualiza a foto da aba Perfil quando o usuário troca a foto
+  useEffect(() => aoMudarMe(setMe), []);
 
   if (erro) {
     return (
@@ -61,21 +72,45 @@ export default function Main({ route }: NativeStackScreenProps<RootStackParamLis
       initialRouteName={inicial}
       screenListeners={{ state: () => { contarNaoLidos(); } }}
       screenOptions={{
-        tabBarActiveTintColor: theme.colors.primary,
-        tabBarLabelStyle: { fontSize: 14, fontWeight: "700" },
+        tabBarShowLabel: MOSTRAR_ROTULOS,
+        tabBarActiveTintColor: theme.colors.text,
+        tabBarInactiveTintColor: theme.colors.muted,
+        tabBarStyle: { height: 58, backgroundColor: theme.colors.bg, borderTopWidth: 1, borderTopColor: "#E3E8E5" },
+        tabBarLabelStyle: { fontSize: 13, fontWeight: "700" },
         headerTitleStyle: { fontWeight: "700" },
       }}
     >
       {me.isContractor ? (
-        <Tab.Screen name="Inicio" component={Home} options={{ title: "Conecta Serviços", tabBarLabel: "Início", tabBarIcon: icone("🏠") }} />
+        <Tab.Screen
+          name="Inicio"
+          component={Home}
+          options={{ title: "Conecta Serviços", tabBarLabel: "Início", tabBarAccessibilityLabel: "Início", tabBarIcon: icone("home", "home-outline") }}
+        />
       ) : null}
-      <Tab.Screen name="Pedidos" component={MyRequests} options={{ title: "Pedidos", tabBarIcon: icone("📋") }} />
+      <Tab.Screen
+        name="Pedidos"
+        component={MyRequests}
+        options={{ title: "Pedidos", tabBarAccessibilityLabel: "Pedidos", tabBarIcon: icone("document-text", "document-text-outline") }}
+      />
       <Tab.Screen
         name="Avisos"
         component={Notifications}
-        options={{ title: "Avisos", tabBarIcon: icone("🔔"), tabBarBadge: naoLidos > 0 ? naoLidos : undefined }}
+        options={{
+          title: "Avisos",
+          tabBarAccessibilityLabel: "Avisos",
+          tabBarIcon: icone("notifications", "notifications-outline"),
+          tabBarBadge: naoLidos > 0 ? naoLidos : undefined,
+        }}
       />
-      <Tab.Screen name="Perfil" component={Account} options={{ title: "Perfil", tabBarIcon: icone("👤") }} />
+      <Tab.Screen
+        name="Perfil"
+        component={Account}
+        options={{
+          title: "Perfil",
+          tabBarAccessibilityLabel: "Perfil",
+          tabBarIcon: ({ focused }) => <Avatar uri={me.avatarUrl} nome={me.name} tamanho={30} destaque={focused} />,
+        }}
+      />
     </Tab.Navigator>
   );
 }

@@ -23,6 +23,7 @@ model User {
   passwordHash String
   isContractor Boolean  @default(true)
   isProvider   Boolean  @default(false)
+  avatarUrl    String?
   createdAt    DateTime @default(now())
 
   providerProfile      ProviderProfile?
@@ -114,5 +115,13 @@ model Notification {
   user      User     @relation(fields: [userId], references: [id])
   message   String
   read      Boolean  @default(false)
+  createdAt DateTime @default(now())
+}
+
+// fotos (perfil e trabalhos) ficam no banco: o disco de hospedagens gratuitas é apagado a cada reinício
+model Imagem {
+  id        String   @id @default(uuid())
+  mime      String
+  dados     Bytes
   createdAt DateTime @default(now())
 }
