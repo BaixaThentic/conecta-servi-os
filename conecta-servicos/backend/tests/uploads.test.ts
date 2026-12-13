@@ -1,7 +1,6 @@
 import { describe, it, expect, vi } from "vitest";
 import request from "supertest";
 
-// Prisma simulado: estes testes não precisam de banco
 vi.mock("../src/db", () => ({
   prisma: { imagem: { findUnique: vi.fn() } },
 }));

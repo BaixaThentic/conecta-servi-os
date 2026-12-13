@@ -14,7 +14,6 @@ providerRoutes.get("/", async (req, res) => {
   const q = z.object({ categoryId: z.coerce.number().optional(), neighborhoodId: z.coerce.number().optional() }).parse(req.query);
   const list = await prisma.providerProfile.findMany({
     where: {
-      // só lista perfis completos (com ao menos um serviço e um bairro)
       categories: { some: q.categoryId ? { id: q.categoryId } : {} },
       neighborhoods: { some: q.neighborhoodId ? { id: q.neighborhoodId } : {} },
     },
@@ -48,7 +47,6 @@ providerRoutes.put("/me", auth, async (req, res) => {
   res.json(profile);
 });
 
-// fotos de trabalhos anteriores: o app envia a imagem em base64 e ela é guardada no banco
 providerRoutes.post("/me/photos", auth, async (req, res) => {
   const d = z.object({ imageBase64: z.string().min(1), mimeType: z.string() }).parse(req.body);
   if (!(await prisma.providerProfile.findUnique({ where: { userId: req.userId! } }))) throw new HttpError(403, "Usuário não é prestador");
@@ -64,7 +62,6 @@ providerRoutes.delete("/me/photos/:id", auth, async (req, res) => {
   res.status(204).end();
 });
 
-// perfil do próprio prestador (precisa vir antes de "/:id")
 providerRoutes.get("/me", auth, async (req, res) => {
   const p = await prisma.providerProfile.findUnique({
     where: { userId: req.userId! },

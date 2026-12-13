@@ -7,7 +7,6 @@ import { HttpError } from "../middleware/error";
 const EXT: Record<string, string> = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" };
 const MAX_BYTES = 5 * 1024 * 1024;
 
-// valida a imagem enviada em base64, guarda no banco e devolve a URL ("/uploads/<id>.jpg")
 export async function salvarImagem(imageBase64: string, mimeType: string) {
   const ext = EXT[mimeType];
   if (!ext) throw new HttpError(400, "Envie uma imagem JPG, PNG ou WebP");
@@ -17,7 +16,6 @@ export async function salvarImagem(imageBase64: string, mimeType: string) {
   return `/uploads/${img.id}.${ext}`;
 }
 
-// apaga uma imagem enviada antes (do banco e, se for uma foto antiga, do disco)
 export async function removerImagem(url?: string | null) {
   if (!url?.startsWith("/uploads/")) return;
   const arquivo = path.basename(url);

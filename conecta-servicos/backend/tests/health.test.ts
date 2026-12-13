@@ -12,5 +12,4 @@ describe("API", () => {
     const res = await request(app).get("/requests/mine");
     expect(res.status).toBe(401);
   });
-  // TODO(QA): cadastro, busca, fluxo de pedido e avaliação (usar banco de teste)
 });

@@ -81,7 +81,6 @@ requestRoutes.post("/:id/counter", async (req, res) => {
   res.json(u);
 });
 
-// confirmar combinado: vira CONFIRMED quando as duas partes confirmam
 requestRoutes.post("/:id/confirm", async (req, res) => {
   const r = await getMine(String(req.params.id), req.userId!);
   if (!["PENDING", "COUNTER_PROPOSED"].includes(r.status)) throw new HttpError(409, "Pedido não está aguardando confirmação");

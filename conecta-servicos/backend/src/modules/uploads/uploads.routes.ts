@@ -5,7 +5,6 @@ import { HttpError } from "../../middleware/error";
 
 export const uploadRoutes = Router();
 
-// entrega a imagem guardada no banco; o nome do arquivo é "<id>.<extensão>" e o id nunca se repete
 uploadRoutes.get("/:arquivo", async (req, res) => {
   const img = await prisma.imagem.findUnique({ where: { id: path.parse(String(req.params.arquivo)).name } });
   if (!img) throw new HttpError(404, "Imagem não encontrada");

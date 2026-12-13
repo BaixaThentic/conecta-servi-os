@@ -6,12 +6,11 @@ type Props = {
   uri?: string | null;
   nome: string;
   tamanho?: number;
-  destaque?: boolean; // se informado, reserva uma borda (visível só quando true), como o ícone de perfil do Instagram
+  destaque?: boolean; 
 };
 
 const iniciais = (n: string) => n.trim().split(/\s+/).slice(0, 2).map((p) => p[0]?.toUpperCase() ?? "").join("");
 
-// foto de perfil redonda; sem foto, mostra as iniciais do nome
 export default function Avatar({ uri, nome, tamanho = 40, destaque }: Props) {
   const forma = {
     width: tamanho,

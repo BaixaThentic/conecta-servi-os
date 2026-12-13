@@ -3,7 +3,6 @@ import request from "supertest";
 import jwt from "jsonwebtoken";
 import bcrypt from "bcryptjs";
 
-// Prisma simulado: estes testes não precisam de banco
 vi.mock("../src/db", () => ({
   prisma: {
     imagem: { create: vi.fn(async () => ({ id: "img-2" })), deleteMany: vi.fn(async () => ({ count: 1 })) },

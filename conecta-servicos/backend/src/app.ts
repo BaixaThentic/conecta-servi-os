@@ -12,7 +12,7 @@ import { uploadRoutes } from "./modules/uploads/uploads.routes";
 
 export const app = express();
 app.use(cors());
-app.use(express.json({ limit: "8mb" }));   // fotos chegam em base64
+app.use(express.json({ limit: "8mb" }));   
 app.use("/uploads", express.static(config.uploadsDir));
 
 app.get("/health", (_req, res) => res.json({ ok: true }));
@@ -23,7 +23,7 @@ app.use("/reviews", reviewRoutes);
 app.use("/", catalogRoutes);
 app.use("/users", userRoutes);   
 
-app.use("/uploads", express.static(config.uploadsDir));   // fotos antigas, gravadas em disco no desenvolvimento
-app.use("/uploads", uploadRoutes);                         // fotos novas, guardadas no banco
+app.use("/uploads", express.static(config.uploadsDir));   
+app.use("/uploads", uploadRoutes);                         
 
 app.use(errorHandler);

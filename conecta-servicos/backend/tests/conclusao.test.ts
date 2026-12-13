@@ -2,7 +2,6 @@ import { describe, it, expect, vi } from "vitest";
 import request from "supertest";
 import jwt from "jsonwebtoken";
 
-// Prisma simulado: estes testes não precisam de banco
 vi.mock("../src/db", () => ({
   prisma: {
     serviceRequest: { findUnique: vi.fn(), update: vi.fn(async ({ data }: { data: object }) => ({ id: "r1", ...data })) },

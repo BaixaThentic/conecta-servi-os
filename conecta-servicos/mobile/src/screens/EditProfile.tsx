@@ -12,7 +12,6 @@ import { campo, erroTexto, rotulo } from "../theme/estilos";
 const okTexto = { fontSize: 16, color: theme.colors.primary, fontWeight: "700" } as const;
 const mensagem = (e: unknown, padrao: string) => (e instanceof Error ? e.message : padrao);
 
-// editar o perfil do usuário: foto, nome, telefone e senha
 export default function EditProfile() {
   const me = useMe();
   const [pronto, setPronto] = useState(false);
@@ -31,7 +30,6 @@ export default function EditProfile() {
   const [okSenha, setOkSenha] = useState("");
   const [trocando, setTrocando] = useState(false);
 
-  // preenche os campos uma vez, quando o usuário carrega
   useEffect(() => {
     if (me && !pronto) {
       setNome(me.name);

@@ -16,16 +16,12 @@ import Notifications from "./Notifications";
 import type { RootStackParamList, TabParamList } from "./types";
 
 const Tab = createBottomTabNavigator<TabParamList>();
-
-// true mostra o nome embaixo de cada ícone; false deixa só os ícones (estilo Instagram)
 const MOSTRAR_ROTULOS = false;
 
 type Icone = keyof typeof Ionicons.glyphMap;
-// ícone de contorno quando está inativo e preenchido quando está ativo
 const icone = (ativo: Icone, inativo: Icone) =>
   ({ focused, color }: { focused: boolean; color: string }) => <Ionicons name={focused ? ativo : inativo} size={26} color={color} />;
 
-// abas: Início (só quem contrata), Pedidos, Avisos e Perfil (com a foto do usuário)
 export default function Main({ route }: NativeStackScreenProps<RootStackParamList, "Main">) {
   const [me, setMe] = useState<Me | null>(null);
   const [erro, setErro] = useState("");
@@ -36,7 +32,6 @@ export default function Main({ route }: NativeStackScreenProps<RootStackParamLis
       const lista = await api<{ read: boolean }[]>("/notifications");
       setNaoLidos(lista.filter((a) => !a.read).length);
     } catch {
-      /* o contador é só um detalhe: se falhar, segue sem ele */
     }
   }, []);
 
@@ -51,7 +46,6 @@ export default function Main({ route }: NativeStackScreenProps<RootStackParamLis
   }, [contarNaoLidos]);
 
   useEffect(() => { carregar(); }, [carregar]);
-  // atualiza a foto da aba Perfil quando o usuário troca a foto
   useEffect(() => aoMudarMe(setMe), []);
 
   if (erro) {
