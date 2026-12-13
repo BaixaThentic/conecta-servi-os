@@ -16,6 +16,7 @@ import Notifications from "./Notifications";
 import type { RootStackParamList, TabParamList } from "./types";
 
 const Tab = createBottomTabNavigator<TabParamList>();
+
 const MOSTRAR_ROTULOS = false;
 
 type Icone = keyof typeof Ionicons.glyphMap;
@@ -26,6 +27,7 @@ export default function Main({ route }: NativeStackScreenProps<RootStackParamLis
   const [me, setMe] = useState<Me | null>(null);
   const [erro, setErro] = useState("");
   const [naoLidos, setNaoLidos] = useState(0);
+  const [mensagensNovas, setMensagensNovas] = useState(0);
 
   const contarNaoLidos = useCallback(async () => {
     try {
@@ -35,17 +37,31 @@ export default function Main({ route }: NativeStackScreenProps<RootStackParamLis
     }
   }, []);
 
+  // mensagens novas do chat, somadas, para o contador da aba Pedidos
+  const contarMensagens = useCallback(async () => {
+    try {
+      const lista = await api<{ total: number }[]>("/chat/unread");
+      setMensagensNovas(lista.reduce((soma, c) => soma + c.total, 0));
+    } catch {
+    }
+  }, []);
+
   const carregar = useCallback(async () => {
     setErro("");
     try {
       setMe(await getMe());
       contarNaoLidos();
+      contarMensagens();
     } catch (e) {
       setErro(e instanceof Error ? e.message : "Não foi possível carregar.");
     }
-  }, [contarNaoLidos]);
+  }, [contarNaoLidos, contarMensagens]);
 
   useEffect(() => { carregar(); }, [carregar]);
+  useEffect(() => {
+    const t = setInterval(() => { contarNaoLidos(); contarMensagens(); }, 15000);
+    return () => clearInterval(t);
+  }, [contarNaoLidos, contarMensagens]);
   useEffect(() => aoMudarMe(setMe), []);
 
   if (erro) {
@@ -64,7 +80,7 @@ export default function Main({ route }: NativeStackScreenProps<RootStackParamLis
   return (
     <Tab.Navigator
       initialRouteName={inicial}
-      screenListeners={{ state: () => { contarNaoLidos(); } }}
+      screenListeners={{ state: () => { contarNaoLidos(); contarMensagens(); } }}
       screenOptions={{
         tabBarShowLabel: MOSTRAR_ROTULOS,
         tabBarActiveTintColor: theme.colors.text,
@@ -84,7 +100,12 @@ export default function Main({ route }: NativeStackScreenProps<RootStackParamLis
       <Tab.Screen
         name="Pedidos"
         component={MyRequests}
-        options={{ title: "Pedidos", tabBarAccessibilityLabel: "Pedidos", tabBarIcon: icone("document-text", "document-text-outline") }}
+        options={{
+          title: "Pedidos",
+          tabBarAccessibilityLabel: "Pedidos",
+          tabBarIcon: icone("document-text", "document-text-outline"),
+          tabBarBadge: mensagensNovas > 0 ? mensagensNovas : undefined,
+        }}
       />
       <Tab.Screen
         name="Avisos"

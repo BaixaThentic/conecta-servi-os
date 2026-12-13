@@ -26,15 +26,21 @@ export default function MyRequests() {
   const navigation = useNav();
   const [lista, setLista] = useState<Pedido[]>([]);
   const [meuId, setMeuId] = useState("");
+  const [naoLidas, setNaoLidas] = useState<Record<string, number>>({});
   const [primeiraVez, setPrimeiraVez] = useState(true);
   const [atualizando, setAtualizando] = useState(false);
   const [erro, setErro] = useState("");
 
   const carregar = useCallback(async () => {
     try {
-      const [me, dados] = await Promise.all([getMe(), api<Pedido[]>("/requests/mine")]);
+      const [me, dados, chat] = await Promise.all([
+        getMe(),
+        api<Pedido[]>("/requests/mine"),
+        api<{ requestId: string; total: number }[]>("/chat/unread").catch(() => []), // sem o chat, a lista continua funcionando
+      ]);
       setMeuId(me.id);
       setLista(dados);
+      setNaoLidas(Object.fromEntries(chat.map((c) => [c.requestId, c.total])));
       setErro("");
     } catch (e) {
       setErro(e instanceof Error ? e.message : "Não foi possível carregar os pedidos.");
@@ -44,8 +50,12 @@ export default function MyRequests() {
     }
   }, []);
 
-  // recarrega toda vez que a aba volta a ficar visível
-  useFocusEffect(useCallback(() => { carregar(); }, [carregar]));
+  // recarrega quando a aba fica visível e a cada 10 segundos enquanto ela está aberta
+  useFocusEffect(useCallback(() => {
+    carregar();
+    const t = setInterval(carregar, 10000);
+    return () => clearInterval(t);
+  }, [carregar]));
 
   if (primeiraVez) return <Carregando />;
 
@@ -82,6 +92,11 @@ export default function MyRequests() {
             <Text style={{ fontSize: 16, color: theme.colors.text }}>{formatarPreco(p.agreedPrice ?? p.suggestedPrice)}</Text>
             <View style={{ marginTop: 8 }}>
               <Text style={{ fontSize: 16, fontWeight: "700", color: st.cor }}>{st.texto}</Text>
+              {naoLidas[p.id] ? (
+                <Text style={{ fontSize: 16, fontWeight: "700", color: theme.colors.primary, marginTop: 4 }}>
+                  {naoLidas[p.id] === 1 ? "1 mensagem nova" : `${naoLidas[p.id]} mensagens novas`}
+                </Text>
+              ) : null}
             </View>
           </Pressable>
         );

@@ -14,6 +14,7 @@ export type RootStackParamList = {
   ProviderProfile: { providerId: string };
   RequestForm: { providerId: string };
   RequestDetail: { requestId: string };
+  Chat: { requestId: string; nome?: string };
   MyProfile: undefined;
   EditProfile: undefined;
   SafetyTips: undefined;

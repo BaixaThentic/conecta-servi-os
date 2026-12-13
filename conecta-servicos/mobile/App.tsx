@@ -16,6 +16,7 @@ import RequestDetail from "./src/screens/RequestDetail";
 import MyProfile from "./src/screens/MyProfile";
 import EditProfile from "./src/screens/EditProfile";
 import SafetyTips from "./src/screens/SafetyTips";
+import Chat from "./src/screens/Chat";
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 type Inicio = { rota: "Welcome" } | { rota: "Main"; tab: "Inicio" | "Pedidos" };
@@ -23,10 +24,8 @@ type Inicio = { rota: "Welcome" } | { rota: "Main"; tab: "Inicio" | "Pedidos" };
 export default function App() {
   const [inicio, setInicio] = useState<Inicio | null>(null);
 
-  // se o token vencer durante o uso, volta para o Welcome
   useEffect(() => { definirAoExpirar(sair); }, []);
 
-  // restaura a sessão: se houver token válido, pula o Welcome
   useEffect(() => {
     (async () => {
       try {
@@ -55,6 +54,7 @@ export default function App() {
         <Stack.Screen name="ProviderProfile" component={ProviderProfile} options={{ title: "Perfil profissional" }} />
         <Stack.Screen name="RequestForm" component={RequestForm} options={{ title: "Solicitar serviço" }} />
         <Stack.Screen name="RequestDetail" component={RequestDetail} options={{ title: "Combinado" }} />
+        <Stack.Screen name="Chat" component={Chat} options={{ title: "Conversa" }} /> 
         <Stack.Screen name="MyProfile" component={MyProfile} options={{ title: "Meu perfil profissional" }} />
         <Stack.Screen name="EditProfile" component={EditProfile} options={{ title: "Editar perfil" }} />
         <Stack.Screen name="SafetyTips" component={SafetyTips} options={{ title: "Segurança" }} />

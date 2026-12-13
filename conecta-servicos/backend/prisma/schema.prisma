@@ -32,6 +32,7 @@ model User {
   reviewsGiven         Review[] @relation("ReviewAuthor")
   reviewsReceived      Review[] @relation("ReviewTarget")
   notifications        Notification[]
+  mensagens            Mensagem[]
 }
 
 model ProviderProfile {
@@ -88,6 +89,7 @@ model ServiceRequest {
   confirmedByProvider   Boolean       @default(false)
   createdAt             DateTime      @default(now())
   review                Review?
+  mensagens             Mensagem[]
 }
 
 model Review {
@@ -124,4 +126,18 @@ model Imagem {
   mime      String
   dados     Bytes
   createdAt DateTime @default(now())
+}
+
+// RF10 - chat do pedido: conversa entre contratante e prestador
+model Mensagem {
+  id        String         @id @default(uuid())
+  requestId String
+  request   ServiceRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  senderId  String
+  sender    User           @relation(fields: [senderId], references: [id])
+  texto     String
+  lida      Boolean        @default(false)
+  createdAt DateTime       @default(now())
+
+  @@index([requestId, createdAt])
 }

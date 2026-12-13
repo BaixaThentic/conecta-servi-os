@@ -9,6 +9,8 @@ import { reviewRoutes } from "./modules/reviews/reviews.routes";
 import { catalogRoutes } from "./modules/catalog/catalog.routes";
 import { userRoutes } from "./modules/users/users.routes"; 
 import { uploadRoutes } from "./modules/uploads/uploads.routes";
+import { chatRoutes } from "./modules/chat/chat.routes";   // junto dos outros imports
+
 
 export const app = express();
 app.use(cors());
@@ -19,6 +21,7 @@ app.get("/health", (_req, res) => res.json({ ok: true }));
 app.use("/auth", authRoutes);
 app.use("/providers", providerRoutes);
 app.use("/requests", requestRoutes);
+app.use("/chat", chatRoutes);                         
 app.use("/reviews", reviewRoutes);
 app.use("/", catalogRoutes);
 app.use("/users", userRoutes);   

@@ -42,20 +42,18 @@ function Linha({ nome, valor }: { nome: string; valor: string }) {
 }
 
 // BL05/RF04 e RF05 - combinado entre contratante e prestador
-export default function RequestDetail({ route }: Props) {
+export default function RequestDetail({ navigation, route }: Props) {
   const { requestId } = route.params;
   const [pedido, setPedido] = useState<Pedido | null>(null);
   const [souPrestador, setSouPrestador] = useState(false);
   const [erro, setErro] = useState("");
   const [ocupado, setOcupado] = useState(false);
 
-  // proposta de alteração
   const [alterando, setAlterando] = useState(false);
   const [novoPreco, setNovoPreco] = useState("");
   const [novaData, setNovaData] = useState("");
   const [novaHora, setNovaHora] = useState("");
 
-  // avaliação
   const [nota, setNota] = useState(0);
   const [comentario, setComentario] = useState("");
 
@@ -143,6 +141,14 @@ export default function RequestDetail({ route }: Props) {
           <Botao titulo="Chamar no WhatsApp" variante="secundario" onPress={() => abrir(linkWhatsApp(pedido.otherPhone!))} />
         </View>
       ) : null}
+
+        <View style={{ marginTop: 20 }}>
+          <Botao
+            titulo={aberto || pedido.status === "CONFIRMED" ? `Conversar com ${pedido.otherName}` : "Ver conversa"}
+            variante="secundario"
+            onPress={() => navigation.navigate("Chat", { requestId, nome: pedido.otherName })}
+        />
+        </View>
 
       {ocupado ? (
         <View style={{ marginTop: 20 }}><ActivityIndicator size="large" color={theme.colors.primary} /></View>
